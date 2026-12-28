@@ -38,6 +38,12 @@ owner-filled KeePass DB accessed via `pipeline/vault.py`.
 Rebuild everything: `python pipeline/sync_once.py`.
 Health: `python pipeline/sync_status.py`.
 
+## Self-description layer (optional, template ships)
+
+`memory/capabilities.md` + a skill pointing at it -- a living map
+of YOUR harness so the agent answers "how do I do X" with logical
+paths. See `docs/self-description.md`. Empty template by design.
+
 ## Bootstrap state
 
 If `memory/devin.db` does not exist yet, the system was cloned but
