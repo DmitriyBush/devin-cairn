@@ -1,0 +1,20 @@
+{
+  "comment": "Curated synonym/alias groups for YOUR domain. Single-word members match by stem; a group fires if any member (or its word) appears in the query. Grow it from real recall misses. Keep it generic -- no private project names.",
+  "groups": [
+    ["hold", "endeavor", "рабочий объект", "объект", "класс объектов"],
+    ["sessions.db", "message_nodes", "зеркало сессий", "jsonl", "транскрипты"],
+    ["devin.db", "база памяти", "memory db"],
+    ["carryover", "входная карточка", "карточка сессии"],
+    ["pipeline", "пайплайн", "экспорт сессий", "build memory"],
+    ["inject", "инжект", "инъекция", "контекстная память", "recall inject"],
+    ["guard", "гейт", "гарды", "защита", "айкидо", "айкидо хук"],
+    ["trash", "корзина", "_trash", "удаление файлов"],
+    ["versions", "_versions", "снапшот", "резервная копия файла"],
+    ["fts", "fts5", "полнотекстовый поиск", "поиск"],
+    ["embeddings", "эмбеддинги", "векторный поиск", "семантический поиск", "semantic"],
+    ["vault", "кипасс", "keepass", "kdbx", "ключи", "секреты"],
+    ["cairn", "керн", "наследник", "наследство", "память между сессиями"],
+    ["actclose", "act close", "закрытие акта", "документирование работы"],
+    ["sync", "синхронизация", "pipeline sync", "export_sessions"]
+  ]
+}

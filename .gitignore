@@ -1,0 +1,24 @@
+# Warnings
+
+# Real memory/data must never be committed -- this repo is a skeleton.
+memory/devin.db
+memory/emb.db
+memory/*.jsonl
+sessions/*.jsonl
+scratch/
+_versions/
+
+# Secrets -- never commit
+*.kdbx
+*.keyfile
+secrets/audit.log
+.env
+.env.*
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+_trash/

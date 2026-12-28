@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Exec(python)",
+      "Exec(git status)",
+      "Exec(git diff)",
+      "Exec(git log)",
+      "Exec(git show)",
+      "Exec(ls)",
+      "Exec(fd)",
+      "Exec(pwd)",
+      "Write(<KIT_ROOT>\\**)"
+    ],
+    "deny": [
+      "Exec(rm)",
+      "Exec(del)",
+      "Exec(erase)",
+      "Exec(rmdir)",
+      "Exec(Remove-Item)",
+      "Exec(format)",
+      "Exec(diskpart)",
+      "Exec(bcdedit)"
+    ]
+  }
+}

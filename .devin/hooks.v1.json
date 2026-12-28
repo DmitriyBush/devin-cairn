@@ -1,0 +1,62 @@
+{
+  "UserPromptSubmit": [
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python \"pipeline/inject.py\"",
+          "timeout": 15
+        }
+      ]
+    }
+  ],
+  "PreToolUse": [
+    {
+      "matcher": "^(exec|write|edit|apply_patch|notebook_edit|read|grep)$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python \"pipeline/guard.py\"",
+          "timeout": 15
+        }
+      ]
+    }
+  ],
+  "SessionStart": [
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python \"pipeline/guard.py\" --session-start",
+          "timeout": 10
+        }
+      ]
+    }
+  ],
+  "Stop": [
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python \"pipeline/actclose.py\"",
+          "timeout": 15
+        }
+      ]
+    }
+  ],
+  "PostCompaction": [
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python \"pipeline/postcompact.py\"",
+          "timeout": 10
+        }
+      ]
+    }
+  ]
+}
