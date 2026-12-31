@@ -16,6 +16,7 @@ sessions. Files are plain markdown; this index is the pointer.
 | File | Content |
 |---|---|
 | `system.md` | **what this workspace is** -- read first; makes recall answer "what is this system" |
+| `modules.md` | what the kit ships (browser client, pipeline, holds, vault) -- answer "what can you do" |
 | `sessions.md` | session/inheritance journal -- one line per session with a verdict |
 | `services.md` | registry: which services/accounts/access we have (create when needed) |
 | `secrets_access.md` | how vault.py is used; rules for secret handling (NO values) |
