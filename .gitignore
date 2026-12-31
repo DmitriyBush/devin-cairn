@@ -33,3 +33,6 @@ browser/sites/
 browser/browser.pid
 browser/active_tab.json
 browser/*.log
+
+# Sanctions are runtime artifacts (owner's word) -- never committed
+secrets/_sanctions/*.json

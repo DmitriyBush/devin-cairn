@@ -508,8 +508,63 @@ def script_git_block(command: str, cwd: str, sid: str) -> dict | None:
     return None
 
 
+# --- git-write sanctions (owner's word, materialized) ----------------------
+# A sanction is a JSON file in secrets/_sanctions/ named
+# "<op>_<anything>.json" with {"op": "<op>", "quote": "<owner's words>"}.
+# Fresh (<7 days) -> the matching git/gh write is allowed ONCE and the
+# file is consumed (renamed .used.json). Ops:
+#   git_push    -- git push / send-pack / subtree push
+#   gh_write    -- gh repo/pr/release/issue/gist/api/auth mutations
+#   git_network -- any detected git/gh network write (broad, use rarely)
+SANCTIONS_DIR = os.path.join(ROOT, "secrets", "_sanctions")
+SANCTION_MAX_AGE_S = 7 * 24 * 3600
+
+
+def _op_for_detail(detail: str):
+    d = detail.lower()
+    if d.startswith("git ") and ("push" in d or "send-pack" in d):
+        return "git_push"
+    if d.startswith("gh "):
+        return "gh_write"
+    if d.startswith("git "):
+        return "git_network"
+    return None
+
+
+def _sanction_covers(detail: str, sid: str) -> bool:
+    op = _op_for_detail(detail)
+    if not op:
+        return False
+    try:
+        names = os.listdir(SANCTIONS_DIR)
+    except OSError:
+        return False
+    now = time.time()
+    for fn in sorted(names):
+        if not (fn.startswith(op + "_") and fn.endswith(".json")):
+            continue
+        path = os.path.join(SANCTIONS_DIR, fn)
+        try:
+            if now - os.path.getmtime(path) > SANCTION_MAX_AGE_S:
+                continue
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, ValueError):
+            continue
+        if data.get("op") != op:
+            continue
+        try:
+            os.replace(path, path[:-5] + ".used.json")
+        except OSError:
+            continue
+        log(tool="guard", action="sanction_used", session_id=sid,
+            op=op, file=fn, quote=str(data.get("quote", ""))[:300])
+        return True
+    return False
+
+
 def git_block(command: str, sid: str) -> dict | None:
-    """Block network writes to GitHub outside the (future) bridge."""
+    """Block network writes to GitHub outside a live owner sanction."""
     for seg in iter_segments(command):
         s = seg.lstrip()
         # credential material in argv leaks regardless of subcommand
@@ -527,14 +582,18 @@ def git_block(command: str, sid: str) -> dict | None:
         if not detail and first not in TEXT_TOOL_FIRST:
             detail = _inline_call_detail(s)
         if detail:
+            if _sanction_covers(detail, sid):
+                return None
             log(tool="exec", action="block_git_write", session_id=sid,
                 detail=detail, cmd=command[:200])
             return {"decision": "block", "reason":
-                    f"Сетевая запись в GitHub вне моста запрещена "
-                    f"(урок утечки 0002 -> git_network_gate): "
-                    f"'{detail}'. Легальный путь: локальный git без "
-                    f"push; публикация -- только по явному слову "
-                    f"владельца. Если push нужен сейчас -- спроси."}
+                    f"GitHub network write outside a sanction is "
+                    f"blocked (leak-0002 heritage -> git_network_gate): "
+                    f"'{detail}'. Legal path: local git only; publish "
+                    f"via an owner sanction "
+                    f"(secrets/_sanctions/<op>_*.json, lives 7 days, "
+                    f"consumed on single use). If a push is needed "
+                    f"now -- ask the owner."}
     return None
 
 

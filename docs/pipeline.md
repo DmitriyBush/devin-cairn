@@ -46,6 +46,16 @@ sessions.db (harness store, read-only)
 `python pipeline/guard.py selftest` -- 63-case self-check.
 `python pipeline/guard.py status` -- territories and health.
 
+### Git-write sanctions
+
+`guard.py` blocks every git/gh network write. The single legal
+path through is an owner sanction: a JSON file in
+`secrets/_sanctions/<op>_*.json` (see its README). Ops:
+`git_push`, `gh_write`, `git_network`. Fresh 7 days, consumed on
+first use, logged as `sanction_used`. The agent creates one only
+after an explicit owner instruction and quotes the owner's words
+in `quote` -- the file IS the materialized permission.
+
 ## Housekeeping
 
 - `python pipeline/trash.py <path>` -- legal deletion (nothing is
