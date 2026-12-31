@@ -1,9 +1,13 @@
 # devin-cairn
 
-**Memory between sessions for Devin** -- a file-based overlay that
-gives a Devin agent persistent memory, working-memory objects
-("holds"), enforceable laws, and a secrets vault, all as plain
-files your agent maintains itself.
+**Devin forgets everything when a session ends. This gives it memory.**
+
+devin-cairn is a file-based overlay that runs inside your Devin
+workspace: it mirrors every session to disk, indexes it, and
+injects relevant memories into each new prompt -- plus enforceable
+laws (as hooks), per-object working memory ("holds"), and a
+secrets vault. No server, no accounts, no vector DB required:
+plain files and SQLite, maintained by the agent itself.
 
 A *cairn* is the pile of stones travelers leave for those who come
 after -- this repo is that, for agents.
@@ -37,6 +41,16 @@ TL;DR for the human:
    `.devin/config.json` paths, runs `pipeline/sync_once.py`,
    self-tests, and reports.
 
+## How a session uses it
+
+```
+session ends -> sessions/*.jsonl mirror -> memory/devin.db (FTS5)
+new prompt  -> inject.py recalls relevant memories into context
+you ask     -> devin_search.py "query" searches everything
+laws        -> guard.py blocks/refuses with reasons, snapshots edits
+secrets     -> vault.py reads your KeePass; values never hit chat
+```
+
 ## Layers
 
 | Layer | What | Where |
@@ -44,7 +58,7 @@ TL;DR for the human:
 | Entry | rules + session card + constitution | `AGENTS.md`, `carryover.md`, `plan.md` |
 | Memory | sessions mirror -> FTS5 db -> optional embeddings -> recall | `pipeline/`, `sessions/`, `memory/` |
 | Gates | laws as hooks: guard / inject / actclose / postcompact | `.devin/hooks.v1.json`, `pipeline/` |
-| Working memory | holds -- per-object state that survives sessions | `holds/`, `docs/holds.md` |
+| Working memory | holds -- per-object state+knowledge that survives sessions (see `docs/holds.md`) | `holds/`, `docs/holds.md` |
 | Secrets | empty KeePass template + audited access | `secrets/`, `pipeline/vault.py` |
 | Docs | pipeline reference, extensions, holds format | `docs/` |
 
@@ -63,7 +77,9 @@ TL;DR for the human:
   data stripped.
 - Self-tested (`guard.py selftest` = 63 cases) but NOT yet
   battle-tested on a second machine -- expect rough edges.
-  Issues and PRs welcome; docs first, code second.
+  Some code comments are in Russian (the system's working
+  language); docs are English. Issues and PRs welcome;
+  docs first, code second.
 
 ## License
 
