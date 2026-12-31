@@ -1,7 +1,9 @@
 # devin-cairn
 
-**Devin forgets everything when a session ends. This gives it memory.**
+**Every new Devin session starts from zero. This fixes that.**
 
+Sessions can be resumed (`/resume`) -- but a NEW session knows
+nothing about previous ones beyond static rules and files.
 devin-cairn is a file-based overlay that runs inside your Devin
 workspace: it mirrors every session to disk, indexes it, and
 injects relevant memories into each new prompt -- plus enforceable
