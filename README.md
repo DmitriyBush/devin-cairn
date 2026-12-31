@@ -86,7 +86,8 @@ secrets     -> vault.py reads your KeePass; values never hit chat
   battle-tested on a second machine -- expect rough edges.
   Some code comments are in Russian (the system's working
   language); docs are English. Issues and PRs welcome;
-  docs first, code second.
+  docs first, code second. Bug reports, friction notes and
+  ideas are all welcome -- this kit improves by being used.
 
 ## License
 
