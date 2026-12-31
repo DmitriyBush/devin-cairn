@@ -19,10 +19,13 @@ Summary of what you will do:
    (it mirrors sessions and builds the FTS index; missing sources
    are tolerated -- the db will just be small).
 4. Create the secrets vault per docs/secrets.md -- produce an
-   EMPTY devin.kdbx (ask me for the master password approach:
-   I will create the DB myself in KeePassXC, or you may create it
-   with keepassxc-cli if available). Do NOT invent or store any
-   real secret values.
+   EMPTY devin.kdbx. Ask me which protection I want: master
+   password only, password + keyfile, or keyfile only (options
+   table in docs/secrets.md). I create the DB myself in
+   KeePassXC, or you may create it with keepassxc-cli if
+   available. Do NOT invent or store any real secret values,
+   and NEVER ship or reuse a shared key -- each install gets its
+   own credentials.
 5. Create _versions/, _trash/ (TRASH_ROOT) if missing.
 6. Run `python pipeline/guard.py selftest` and
    `python pipeline/guard.py status`; report results.
