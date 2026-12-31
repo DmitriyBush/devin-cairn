@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Export acp-messages/*.db (Devin Desktop protocol log) -> jsonl mirror.
+"""DEPRECATED (2026-12-31): Devin Desktop removed acp-messages/ --
+agent thoughts now live in sessions.db message_nodes.thinking and
+are indexed by build_memory_db.load_mirror directly. This exporter
+remains ONLY to refresh legacy *.acp.jsonl mirrors on old installs;
+it exits cleanly when the source dir is absent.
 
-Unique value vs sessions.db mirror: agent_thought (reasoning),
-subagent events, full tool_call protocol. sessions.db stays the
-primary mirror; this adds the ACP layer on top.
+Legacy note: unique value vs sessions.db mirror was agent_thought
+(reasoning), subagent events, full tool_call protocol.
 
 Output: sessions\\<slug>.acp.jsonl  {position, kind, text, ts}
         sessions\\acp_map.json      acp-file -> session slug mapping
@@ -124,8 +127,9 @@ def match_session(user_texts: list[str], sess_texts: dict[str, set[str]]
 
 def main() -> int:
     if not os.path.isdir(ACP_DIR):
-        print(f"acp dir not found: {ACP_DIR}", file=sys.stderr)
-        return 1
+        print(f"acp dir not found (source retired by Desktop): "
+              f"{ACP_DIR}", file=sys.stderr)
+        return 0
     os.makedirs(MIRROR, exist_ok=True)
     sess_texts = session_user_texts(MIRROR)
     mapping, unmatched = {}, []

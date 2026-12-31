@@ -101,8 +101,8 @@ def rebuild_db() -> sqlite3.Connection:
     return con
 
 
-def load_mirror(con: sqlite3.Connection) -> tuple[int, int]:
-    nmsg = ntool = 0
+def load_mirror(con: sqlite3.Connection) -> tuple[int, int, int]:
+    nmsg = ntool = nthought = 0
     for fn in sorted(os.listdir(MIRROR)):
         if not fn.endswith(".messages.jsonl"):
             continue
@@ -184,6 +184,23 @@ def load_mirror(con: sqlite3.Connection) -> tuple[int, int]:
                             (slug, r.get("role"), r["node_id"],
                              stem_text(clean)),
                         )
+                # agent_thought layer: `thinking` field moved into
+                # sessions.db message_nodes (Desktop dropped
+                # acp-messages/). Same FTS role as legacy .acp.jsonl.
+                th = r.get("thinking")
+                if isinstance(th, dict):
+                    th = th.get("thinking")
+                if r.get("in_main_chain") and th:
+                    con.execute(
+                        "insert into messages_fts values(?,?,?,?)",
+                        (slug, "agent_thought", r["node_id"], th),
+                    )
+                    con.execute(
+                        "insert into messages_x values(?,?,?,?)",
+                        (slug, "agent_thought", r["node_id"],
+                         stem_text(th)),
+                    )
+                    nthought += 1
                 nmsg += 1
         if bad:
             print(f"  warn: {fn}: skipped {bad} unparseable line(s)")
@@ -214,7 +231,7 @@ def load_mirror(con: sqlite3.Connection) -> tuple[int, int]:
                     ntool += 1
             if bad:
                 print(f"  warn: {tfile}: skipped {bad} unparseable line(s)")
-    return nmsg, ntool
+    return nmsg, ntool, nthought
 
 
 def load_acp(con: sqlite3.Connection) -> int:
@@ -288,7 +305,7 @@ def main() -> int:
         return 1
     os.makedirs(os.path.dirname(DB), exist_ok=True)
     con = rebuild_db()
-    nmsg, ntool = load_mirror(con)
+    nmsg, ntool, nthought = load_mirror(con)
     nacp = load_acp(con)
     nfiles = index_files(con)
     con.execute(
@@ -297,7 +314,7 @@ def main() -> int:
     )
     con.commit()
     print(f"devin.db rebuilt: messages={nmsg} tool_calls={ntool} "
-          f"acp_thoughts={nacp} files={nfiles} -> {DB}")
+          f"thoughts={nthought} acp_legacy={nacp} files={nfiles} -> {DB}")
     return 0
 
 

@@ -20,6 +20,14 @@ SRC = SESSIONS_DB
 OUT = os.path.join(ROOT, "sessions")
 
 
+def _thinking_text(t):
+    """sessions.db stores thinking as {"thinking": text, "signature": ..};
+    normalize to plain text (or None)."""
+    if isinstance(t, dict):
+        return t.get("thinking")
+    return t
+
+
 def main() -> int:
     os.makedirs(OUT, exist_ok=True)
     if not os.path.exists(SRC):
@@ -66,6 +74,7 @@ def main() -> int:
                     "parent_node_id": n["parent_node_id"],
                     "role": d.get("role"),
                     "content": d.get("content"),
+                    "thinking": _thinking_text(d.get("thinking")),
                     "message_id": d.get("message_id"),
                     "metadata": d.get("metadata"),
                     "node_created_at": n["created_at"],
