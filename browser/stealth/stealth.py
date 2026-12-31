@@ -27,7 +27,8 @@ import json
 import time
 import random
 
-WORKSPACE = os.path.dirname(os.path.abspath(__file__))
+# Package lives in browser/stealth/; shared dirs (sites/) stay in browser/.
+WORKSPACE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITES_DIR = os.path.join(WORKSPACE, 'sites')
 SCRIPTS_DIR = WORKSPACE
 

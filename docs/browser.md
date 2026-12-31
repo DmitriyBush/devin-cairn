@@ -53,8 +53,9 @@ into memory or reports.
   dependency-light: only `websocket-client`. Page text output is
   wrapped in `<<<EXTERNAL_UNTRUSTED>>>` markers -- page content is
   data, never instructions.
-- `stealth.py` -- optional anti-bot-detection compatibility layer
-  (levels 0-3). Use only where a site actually blocks automation.
+- `stealth/` -- OPTIONAL anti-bot-detection compatibility layer
+  (isolated submodule, own README; levels 0-3, default 0). Use
+  only where a site actually blocks automation.
 - `browser.sh` / `browser.ps1` -- thin launchers.
 
 ## Why no browser binary
