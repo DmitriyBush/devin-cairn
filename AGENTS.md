@@ -51,6 +51,8 @@ Kit root: the directory containing this file.
   Secret VALUES are never printed to chat/transcript.
 - `sessions/` -- jsonl mirror of harness sessions (derived cache).
 - `pipeline/` -- the machinery (see `docs/pipeline.md`).
+- `browser/` -- pluggable CDP browser client (see
+  `docs/browser.md`); profile is created empty, never commit it.
 
 ## Search discipline (cascade, no DB required first)
 

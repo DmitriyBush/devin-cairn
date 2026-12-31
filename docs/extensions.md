@@ -8,17 +8,11 @@ setup).
 
 ## Browser
 
-We deliberately do NOT ship our browser. Our production setup
-uses a custom CDP-driven browser build that is under constant
-development and experimentation -- it is not a stable artifact
-yet, so it stays out of the repo. Nothing in the kit depends on
-it: point your scripts at ANY CDP endpoint you already have
-(your own browser fork, Playwright, Chrome with
-`--remote-debugging-port`, or nothing at all).
-
-Pattern that worked: scripts take a `Browser` client object and
-emit markdown dumps; keep them OUT of the core repo if they carry
-environment-specific auth.
+Included since v0.2: `browser/` is a CDP client that drives ANY
+CDP-compatible engine (your Chrome/Chromium, chrome-for-testing,
+or our future browser build via `DEVIN_BROWSER_BIN`/`browser/bin/`).
+No binary ships -- see `docs/browser.md`. The profile is created
+empty at runtime; never commit a populated one.
 
 ## Mail / notifications
 

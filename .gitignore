@@ -22,3 +22,14 @@ __pycache__/
 *.pyc
 .venv/
 _trash/
+
+# Browser -- engine binaries and populated profiles are never committed
+browser/bin/
+browser/profile/
+browser/profile_backup*/
+browser/screenshots/
+browser/downloads/
+browser/sites/
+browser/browser.pid
+browser/active_tab.json
+browser/*.log

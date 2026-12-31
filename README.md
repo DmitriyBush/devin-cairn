@@ -18,9 +18,11 @@ after -- this repo is that, for agents.
 > agent-memory overlay. The full system this was distilled from
 > is *Wind* -- a memory/harness companion built on top of Claude
 > Code (Anthropic); this repo is the Devin-portable, stripped-down
-> version of the same pattern. Multi-agent messaging, browser, mail and
+> version of the same pattern. Multi-agent messaging, mail and
 > cloud integrations were removed on purpose -- see
-> `docs/extensions.md` for how to wire your own.
+> `docs/extensions.md` for how to wire your own. The browser ships
+> as a pluggable CDP client (`browser/`) -- bring any
+> CDP-compatible engine; see `docs/browser.md`.
 
 ## What it is NOT
 
@@ -65,6 +67,7 @@ secrets     -> vault.py reads your KeePass; values never hit chat
 | Working memory | holds -- per-object state+knowledge that survives sessions (see `docs/holds.md`) | `holds/`, `docs/holds.md` |
 | Secrets | empty KeePass template + audited access | `secrets/`, `pipeline/vault.py` |
 | Docs | pipeline reference, extensions, holds format | `docs/` |
+| Browser | pluggable CDP client, any engine | `browser/`, `docs/browser.md` |
 
 ## Requirements
 
