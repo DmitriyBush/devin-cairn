@@ -15,8 +15,10 @@ A *cairn* is the pile of stones travelers leave for those who come
 after -- this repo is that, for agents.
 
 > **Provenance:** a simplified extraction of a production
-> agent-memory overlay (reference lineage: a Wind-style harness
-> companion system). Multi-agent messaging, browser, mail and
+> agent-memory overlay. The full system this was distilled from
+> is *Wind* -- a memory/harness companion built on top of Claude
+> Code (Anthropic); this repo is the Devin-portable, stripped-down
+> version of the same pattern. Multi-agent messaging, browser, mail and
 > cloud integrations were removed on purpose -- see
 > `docs/extensions.md` for how to wire your own.
 

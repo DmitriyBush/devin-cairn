@@ -8,8 +8,14 @@ setup).
 
 ## Browser
 
-Our build used a CDP-driven browser fork for scraping/extraction.
-Alternatives: Playwright, your own CDP endpoint, or nothing.
+We deliberately do NOT ship our browser. Our production setup
+uses a custom CDP-driven browser build that is under constant
+development and experimentation -- it is not a stable artifact
+yet, so it stays out of the repo. Nothing in the kit depends on
+it: point your scripts at ANY CDP endpoint you already have
+(your own browser fork, Playwright, Chrome with
+`--remote-debugging-port`, or nothing at all).
+
 Pattern that worked: scripts take a `Browser` client object and
 emit markdown dumps; keep them OUT of the core repo if they carry
 environment-specific auth.
@@ -40,5 +46,6 @@ module.
 
 If you have a read-only archive of a predecessor agent, set
 `DEVIN_INHERITANCE` and guard/search will respect it. A
-`wind_search.py`-style FTS bridge over the archive is a
-straightforward add.
+`wind_search.py`-style FTS bridge over the archive (FTS index +
+stemmed search over a read-only corpus) is a straightforward
+add.
