@@ -165,6 +165,49 @@ COPY_RE = re.compile(
     r"^(?:cp|copy|mv|move|xcopy|robocopy)\s+(.+)$", re.IGNORECASE)
 SEG_SPLIT_RE = re.compile(r"\|\||&&|[;|]")
 
+
+def _split_segments(text: str):
+    """Quote-aware segment splitter: ; | && || split ONLY outside
+    quotes. A naive regex split breaks commands like
+    git -c credential.helper='!f() { echo a; echo b; }; f' push --
+    the ';' inside the quoted helper used to truncate the segment
+    and hide 'push' (found 2026-12-31, sanction bypass)."""
+    segs, buf = [], []
+    i, n = 0, len(text)
+    quote = None
+    while i < n:
+        ch = text[i]
+        if quote:
+            buf.append(ch)
+            if ch == "\\" and quote == '"' and i + 1 < n:
+                buf.append(text[i + 1])
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+            i += 1
+            continue
+        if ch in "'\"":
+            quote = ch
+            buf.append(ch)
+            i += 1
+            continue
+        two = text[i:i + 2]
+        if two in ("&&", "||"):
+            segs.append("".join(buf))
+            buf = []
+            i += 2
+            continue
+        if ch in ";|":
+            segs.append("".join(buf))
+            buf = []
+            i += 1
+            continue
+        buf.append(ch)
+        i += 1
+    segs.append("".join(buf))
+    return segs
+
 # --- secrets (law: ключ не попадает в чат/транскрипт) ----------------------
 # A secret VALUE must never reach stdout of an exec call -- it would land
 # in the session transcript and devin.db FTS forever (lineage incident
@@ -541,7 +584,8 @@ def _sanction_covers(detail: str, sid: str) -> bool:
         return False
     now = time.time()
     for fn in sorted(names):
-        if not (fn.startswith(op + "_") and fn.endswith(".json")):
+        if not (fn.startswith(op + "_") and fn.endswith(".json")
+                and not fn.endswith(".used.json")):
             continue
         path = os.path.join(SANCTIONS_DIR, fn)
         try:
@@ -599,7 +643,7 @@ def git_block(command: str, sid: str) -> dict | None:
 
 def iter_segments(command: str):
     """Yield command segments, descending one level into -c/-Command wrappers."""
-    for seg in SEG_SPLIT_RE.split(command):
+    for seg in _split_segments(command):
         seg = seg.strip()
         if not seg:
             continue
@@ -609,7 +653,7 @@ def iter_segments(command: str):
             if inner:
                 yield " " + inner  # leading space defeats ^-anchored verb
                 # inner text rescanned as its own segment below via yield
-                for iseg in SEG_SPLIT_RE.split(inner):
+                for iseg in _split_segments(inner):
                     iseg = iseg.strip()
                     if iseg:
                         yield " " + iseg
@@ -695,7 +739,7 @@ def check_exec(command: str, cwd: str, sid: str) -> dict | None:
     for rx, gi in ((REDIRECT_RE, 2), (TEE_RE, 1)):
         for m in rx.finditer(command):
             targets.append(m.group(gi))
-    for seg in SEG_SPLIT_RE.split(command):
+    for seg in _split_segments(command):
         seg = seg.strip()
         m = COPY_RE.match(seg)
         if m:
@@ -886,6 +930,10 @@ def status() -> int:
 # --- selftest --------------------------------------------------------------
 
 def selftest() -> int:
+    # deterministic: live sanctions must not leak into verdicts
+    global SANCTIONS_DIR
+    _saved_sanctions = SANCTIONS_DIR
+    SANCTIONS_DIR = os.path.join(ROOT, "_versions", "_no_sanctions_selftest")
     cases = [
         # (name, tool, tool_input, expect_block)
         ("rm_block", "exec",
@@ -1023,6 +1071,13 @@ def selftest() -> int:
          {"command": 'echo "git push origin main"'}, False),
         ("grep_git", "exec",
          {"command": "grep -rn git_push docs/"}, False),
+        # 2026-12-31: ';' inside quotes used to truncate the segment
+        # and hide 'push' (credential.helper bypass found in prod)
+        ("git_c_quoted_semicolon_push", "exec",
+         {"command": "cd x && git -c credential.helper='!f() { "
+                     "echo a; echo b; }; f' push"}, True),
+        ("quoted_semicolon_echo_ok", "exec",
+         {"command": 'echo "a;b" && git status'}, False),
     ]
     ok = True
     for name, tool, ti, expect in cases:
@@ -1043,6 +1098,7 @@ def selftest() -> int:
             ok = False
         print(f"{mark} {name:20} expect={'block' if expect else 'allow'}"
               f" got={'block' if blocked else 'allow'}")
+    SANCTIONS_DIR = _saved_sanctions
     return 0 if ok else 1
 
 
