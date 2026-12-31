@@ -10,8 +10,15 @@ licensing varies.
 1. **Any Chromium/Chrome** you launch yourself:
 
    ```
-   chrome --remote-debugging-port=9225 --remote-allow-origins=*
+   chrome --remote-debugging-port=9225 \
+          --remote-allow-origins=http://127.0.0.1:9225
    ```
+
+   Keep the allow-origins value narrow (our client sends exactly
+   this Origin; clients without an Origin header still connect).
+   `*` would let ANY webpage open in the browser reach the debug
+   port -- do not use it. Override via `DEVIN_CDP_ALLOW_ORIGINS`
+   if your tooling needs a different value.
 
    Then use the client directly (attach mode -- no `start` needed).
 
@@ -33,6 +40,7 @@ licensing varies.
 | `DEVIN_CDP_PORT` | (same) | CDP port for `cdp.py` |
 | `DEVIN_BROWSER_BIN` | auto | Path to chromium executable |
 | `DEVIN_BROWSER_LANG` | unset | `--lang=` flag when launching |
+| `DEVIN_CDP_ALLOW_ORIGINS` | `http://127.0.0.1:<port>` | `--remote-allow-origins=` value |
 | `DEVIN_PYTHON` | `python3`/`python` | Interpreter for launchers |
 
 ## Clean-profile law

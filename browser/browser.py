@@ -123,7 +123,7 @@ class Browser:
             print("Set DEVIN_BROWSER_BIN=/path/to/chrome, or drop a")
             print("build into browser/bin/. Alternatively launch any")
             print(f"Chromium yourself with --remote-debugging-port="
-                  f"{CDP_PORT} --remote-allow-origins=* and use the")
+                  f"{CDP_PORT} and use the")
             print("other commands directly (attach mode).")
             return False
 
@@ -132,7 +132,7 @@ class Browser:
             chromium,
             f"--remote-debugging-port={CDP_PORT}",
             f"--user-data-dir={PROFILE_DIR}",
-            "--remote-allow-origins=*",
+            f"--remote-allow-origins={os.environ.get('DEVIN_CDP_ALLOW_ORIGINS', 'http://127.0.0.1:' + str(CDP_PORT))}",
             "--disable-blink-features=AutomationControlled",
             "--disable-infobars",
             "--disable-session-crashed-bubble",
